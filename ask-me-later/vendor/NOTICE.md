@@ -1,0 +1,1 @@
+Model, optimizer and utility code copied from the classroom repository https://github.com/ConnectedCat/AlgorithmicDivination, based on Andrej Karpathy's minGPT (https://github.com/karpathy/minGPT). Original source comments and attribution are retained. The model weights in ../model were trained for this project, not copied from the classroom checkpoint.

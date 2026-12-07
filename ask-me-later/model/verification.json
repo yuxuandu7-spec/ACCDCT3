@@ -1,0 +1,12 @@
+{
+  "checkpoint_sha256": "f17edf99e3727a3f197ab3062b5037b05ff63a425503059862c01c605cb1b9d2",
+  "same_seed_reproducible": true,
+  "bell_timing_changes_seed": true,
+  "no_nine_word_source_overlap": true,
+  "empty_question_rejected": true,
+  "request_seconds": [
+    1.98,
+    1.9,
+    1.93
+  ]
+}
