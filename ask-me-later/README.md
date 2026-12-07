@@ -28,6 +28,6 @@ To reproduce the latest training, set the base directory in `train_coin_voice.py
 
 ## Documentation and media
 
-GitHub Pages serves the documentation edition: images, the user’s actual screen recording, selected development records, and downloadable weights. It does not run live inference. The local page supports live readings; `?view=docs` previews the published edition. This submission does not require a paid model hosting service.
+GitHub Pages serves the documentation edition: images, the user’s actual screen recording, all nine saved development records, and downloadable weights. It does not run live inference. The local page supports live readings; `?view=docs` previews the published edition. This submission does not require a paid model hosting service.
 
 `assets/coin-demo.mp4` is the supplied recording converted for web playback, with its audio retained. The three `coin-*.png` screenshots were supplied separately and show another reading. Historical development records preserve their original outputs and are not presented as newly generated readings or invented participants.

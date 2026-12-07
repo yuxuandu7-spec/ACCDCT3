@@ -1,10 +1,46 @@
 [
   {
+    "id": "development-1",
+    "question": "Will I finish my project this week?",
+    "text": "You from the real this the way we be the one who could that just get my mouth...",
+    "belief": 3,
+    "reaction": "",
+    "outcome": "",
+    "model_version": 1
+  },
+  {
+    "id": "development-2",
+    "question": "will everything be goo?",
+    "text": "Please and the Krusty Krab on baby you not a beautiful hair!",
+    "belief": 1,
+    "reaction": "confusing",
+    "outcome": "",
+    "model_version": 1
+  },
+  {
+    "id": "development-3",
+    "question": "will everything be good?",
+    "text": "This the concert would be stuck in a stupid idea.",
+    "belief": 1,
+    "reaction": "not sure",
+    "outcome": "",
+    "model_version": 1
+  },
+  {
     "id": "development-4",
     "question": "what should i eat",
     "text": "Well, this pile belongs to fire My Kelp,for!",
     "belief": 1,
     "reaction": "confusing",
+    "outcome": "",
+    "model_version": 1
+  },
+  {
+    "id": "development-5",
+    "question": "???",
+    "text": "Maybe i need you?",
+    "belief": 2,
+    "reaction": "funny",
     "outcome": "",
     "model_version": 1
   },
@@ -25,5 +61,37 @@
     "reaction": "good",
     "outcome": "",
     "model_version": 2
+  },
+  {
+    "id": "development-8",
+    "question": "what might this week bring",
+    "text": "Oh, splendid. Another week where you might finally get a moment to yourself. How grateful I am for your attention. Imagine having a moment of peace without the added drama of someone deciding they need to share it with you.",
+    "belief": 4,
+    "reaction": "good",
+    "outcome": "",
+    "cast": {
+      "omen": "The Unlatched Door",
+      "coins": [
+        0,
+        0,
+        1
+      ]
+    }
+  },
+  {
+    "id": "development-9",
+    "question": "hows next week Fortune",
+    "text": "Next week may bring a moment of clarity—just in time for you to realize you’ve been staring at the same painting for three years. How entertaining.",
+    "belief": 3,
+    "reaction": "good",
+    "outcome": "",
+    "cast": {
+      "omen": "The Open Window",
+      "coins": [
+        1,
+        1,
+        1
+      ]
+    }
   }
 ]
