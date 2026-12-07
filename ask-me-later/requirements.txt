@@ -1,6 +1,8 @@
 torch==2.15.0
 numpy==2.5.5
-transformers==4.57.6
+transformers==5.26.0
 peft==0.22.0
 accelerate==1.16.0
 sentencepiece==0.2.3
+mlx-lm==0.32.2; sys_platform == 'darwin' and platform_machine == 'arm64'
+mlx==0.32.5; sys_platform == 'darwin' and platform_machine == 'arm64'

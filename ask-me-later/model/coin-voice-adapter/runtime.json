@@ -1,0 +1,1 @@
+{"adapter_strength_multiplier":0.03,"few_shot_examples":6,"temperature":0.45,"trained_adapter_active":true,"note":"Fine-tuning plus prompting; not fine-tuning alone."}

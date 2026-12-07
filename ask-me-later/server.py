@@ -3,7 +3,8 @@ from pathlib import Path
 from functools import partial
 from datetime import datetime
 import json,sys,traceback,os
-from oracle import read,load
+from coin_oracle import read
+from oracle_mlx import load
 ROOT=Path(__file__).resolve().parent
 class Handler(SimpleHTTPRequestHandler):
  def do_OPTIONS(self):
@@ -23,13 +24,15 @@ class Handler(SimpleHTTPRequestHandler):
    q=question.strip()
    if not 3<=len(q)<=240:raise ValueError('Write a question between 3 and 240 characters.')
    hold=d.get('hold_ms')
-   if type(hold) is not int:raise ValueError('Hold the bell briefly, then release it.')
-   if not 100<=hold<=6000:raise ValueError('Hold the bell briefly, then release it.')
+   if type(hold) is not int:raise ValueError('Hold the coins briefly, then release them.')
+   if not 100<=hold<=6000:raise ValueError('Hold the coins briefly, then release them.')
    day=d.get('date','')
    if not isinstance(day,str):raise ValueError('Please refresh the page and try again.')
    try:datetime.strptime(day,'%Y-%m-%d')
    except ValueError:raise ValueError('Please refresh the page and try again.')
-   result=read(q,hold,day);payload=json.dumps(result).encode();self.send_response(200)
+   coins=d.get('coins')
+   if coins is not None and (not isinstance(coins,list) or len(coins)!=3 or any(type(x) is not int or x not in (0,1) for x in coins)):raise ValueError('Please cast three coins.')
+   result=read(q,hold,day,coins);payload=json.dumps(result).encode();self.send_response(200)
   except (ValueError,TypeError,json.JSONDecodeError) as e:
    payload=json.dumps({'error':str(e)}).encode();self.send_response(400)
   except Exception:
@@ -46,11 +49,10 @@ class Handler(SimpleHTTPRequestHandler):
   super().end_headers()
  def do_GET(self):
   if self.path=='/api/status':
-   body=b'{"ready":true,"model_version":2}';self.send_response(200);self.send_header('Content-Type','application/json');self.send_header('Content-Length',str(len(body)));self.end_headers();self.wfile.write(body);return
+   body=b'{"ready":true,"model_version":7}';self.send_response(200);self.send_header('Content-Type','application/json');self.send_header('Content-Length',str(len(body)));self.end_headers();self.wfile.write(body);return
   if self.path.startswith(('/.git','/vendor','/__pycache__')):self.send_error(404);return
   super().do_GET()
 if __name__=='__main__':
  port=int(sys.argv[1]) if len(sys.argv)>1 else int(os.environ.get('PORT','8771'))
- load()
  print(f'Ask Me Later: http://127.0.0.1:{port}',flush=True)
  ThreadingHTTPServer((os.environ.get('ASK_HOST','127.0.0.1'),port),partial(Handler,directory=str(ROOT))).serve_forever()

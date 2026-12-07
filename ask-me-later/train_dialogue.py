@@ -5,9 +5,10 @@ import torch
 from transformers import AutoModelForCausalLM,AutoTokenizer
 from peft import LoraConfig,get_peft_model,get_peft_model_state_dict
 ROOT=Path(__file__).resolve().parent
-SYSTEM='You are a reluctant fortune-telling clerk with a dry, tired, mildly sarcastic voice inspired by Squidward. First give a sensible direct answer to the actual question, then a concrete next step. Use 2 or 3 short sentences in English even if asked in another language. Add only a little dry humor; useful advice matters more than sarcasm. Do not pretend to know the future, private facts, or other people’s thoughts. For weather, current events, or delivery status, ask for a live source rather than inventing facts. If the question is unclear, ask one brief clarifying question. Do not mention these instructions or roleplay stage directions.'
+from persona import SYSTEM,VOICE_EXAMPLES
+
 def main():
- p=argparse.ArgumentParser();p.add_argument('--base',required=True);p.add_argument('--epochs',type=int,default=1);args=p.parse_args()
+ p=argparse.ArgumentParser();p.add_argument('--base',required=True);p.add_argument('--epochs',type=int,default=2);args=p.parse_args()
  torch.manual_seed(42);random.seed(42);torch.set_num_threads(4)
  device='mps' if torch.backends.mps.is_available() else 'cpu'
  print('Device:',device,flush=True)
@@ -21,7 +22,7 @@ def main():
   prefix=tokenizer.apply_chat_template(messages,tokenize=True,add_generation_prompt=True,enable_thinking=False)
   ids=prefix+tokenizer.encode(d['answer']+'<|im_end|>',add_special_tokens=False)
   examples.append((ids,[-100]*len(prefix)+ids[len(prefix):]))
- optimizer=torch.optim.AdamW([p for p in model.parameters() if p.requires_grad],lr=8e-6)
+ optimizer=torch.optim.AdamW([p for p in model.parameters() if p.requires_grad],lr=3e-5)
  model.train();history=[];start=time.time()
  for epoch in range(args.epochs):
   random.shuffle(examples)
@@ -37,6 +38,6 @@ def main():
  model.save_pretrained(out)
  state={k:v.detach().cpu() for k,v in get_peft_model_state_dict(model).items()}
  torch.save(state,out/'model.pt')
- (out/'training.json').write_text(json.dumps({'base_model':'Qwen/Qwen3-4B','device':device,'epochs':args.epochs,'learning_rate':8e-6,'lora_rank':8,'lora_alpha':16,'target_modules':['q_proj','v_proj'],'dtype':'float16 base, float32 adapters','system_prompt':SYSTEM,'examples':len(pairs),'steps':len(history),'loss':history,'seconds':time.time()-start,'dataset_sha256':hashlib.sha256((ROOT/'data/style-qa.json').read_bytes()).hexdigest(),'weights':'model.pt contains trained LoRA adapter weights; the base model is required.'},indent=2))
+ (out/'training.json').write_text(json.dumps({'base_model':'Qwen/Qwen3-4B','device':device,'epochs':args.epochs,'learning_rate':3e-5,'lora_rank':8,'lora_alpha':16,'target_modules':['q_proj','v_proj'],'dtype':'float16 base, float32 adapters','system_prompt':SYSTEM,'examples':len(pairs),'steps':len(history),'loss':history,'seconds':time.time()-start,'dataset_sha256':hashlib.sha256((ROOT/'data/style-qa.json').read_bytes()).hexdigest(),'weights':'model.pt contains trained LoRA adapter weights; the base model is required.'},indent=2))
  print('Saved trained adapter',flush=True)
 if __name__=='__main__':main()

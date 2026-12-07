@@ -1,2 +1,2 @@
-// Local preview uses the same server. Set the HTTPS model service before publishing.
+// Empty uses the local server. GitHub Pages displays the documentation edition.
 window.ASK_ME_LATER_API = "";

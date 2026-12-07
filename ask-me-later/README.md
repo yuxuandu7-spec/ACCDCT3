@@ -1,37 +1,33 @@
 # Ask Me Later
 
-An English divination experiment with the attitude of a reluctant clerk. Write a question, hold the desk bell, and release it. The model reads the actual question and generates a short reply. The receipt and impatient voice take their cue from Squidward.
+An English three-coin divination experiment inspired by Squidward’s dry, impatient personality. Write a question, hold the cast button, and release it. Three virtual coins represent the present, an obstacle, and a possible direction. The last coin sets an opening or delay; the complete cast, question, day, and hold duration influence the sampling seed. The generated reading appears on a receipt.
 
-## Current version
+## Training and runtime
 
-Version 2 uses **Qwen/Qwen3-4B**, fine-tuned locally on 60 original English question-and-answer pairs in `data/style-qa.json`. These are newly written examples of practical advice with dry humor, not copied show dialogue. LoRA trains the query and value projection adapters with rank 8 for one epoch. The full system and user question are passed into the chat template. The bell duration affects the random seed, not the subject of the answer. Answers are generated locally without an external AI API or prerecorded fortune lookup.
+The first experiment used the class minGPT code and 520 dialogue excerpts collected from Wikiquote. Its full checkpoint is `model/model.pt`.
 
-`model/dialogue-adapter/model.pt` contains the actual trained adapter state dictionary. It requires the separately downloaded Qwen base model. The same adapter is provided as safetensors for PEFT loading. `training.json` records the actual run, loss, dataset hash, and base model identity. Base model license: Apache 2.0; obtain its license and weights from https://huggingface.co/Qwen/Qwen3-4B.
+The current model starts from `mlx-community/Qwen3-8B-4bit`. A fresh rank-8 LoRA adapter was trained locally on 20 original character-inspired coin readings, with four held-out validation examples. Training ran for 60 updates, batch size 1, learning rate 1e-5, adapting the final eight layers. These are original examples, not copied show dialogue. The exact examples and instruction are in `train_coin_voice.py`; generated datasets are in `data/coin-voice/`.
 
-The first iteration used the classroom minGPT repository and 520 deduplicated Squidward excerpts from Wikiquote. It learned fragments of the voice but could not answer questions coherently. That checkpoint remains in `model/model.pt`, with its configuration and source manifest. `oracle_character.py` preserves that earlier inference code; the live page uses `oracle.py` and the new dialogue adapter. This revision is a change of model architecture, not an improvement to minGPT's original weights.
+The trained adapter is active at 0.03 times its saved scale because its full influence degraded coherence. Runtime prompting adds six original voice examples and relevance instructions. The character voice therefore comes from fine-tuning and prompting together, and is still imperfect. `coin_oracle.py` contains the current generation path. Earlier experimental code is retained as process material.
+
+## Published weights
+
+- `model/coin-voice-adapter/model.pt`: genuine learned LoRA tensors exported as float32 PyTorch tensors, not the entire base model.
+- `model/coin-voice-adapter/adapters.safetensors` and `adapter_config.json`: matching MLX adapter.
+- `model/coin-voice-adapter/training.json`: actual run details and dataset hash.
+- `model/coin-voice-adapter/runtime.json`: inference calibration.
+- `model/model.pt`: earlier full classroom minGPT checkpoint.
+
+The current adapter requires the matching Qwen3-8B base model, downloaded separately from https://huggingface.co/mlx-community/Qwen3-8B-4bit. Base license: Apache 2.0. Classroom code attribution is retained in `vendor/NOTICE.md`.
 
 ## Run locally
 
-Install `requirements.txt` in a Python environment. Download the Qwen base model using Hugging Face's `snapshot_download`, then set `ASK_BASE_MODEL` to its local directory and run:
+Use an Apple Silicon Mac and install `requirements.txt` in a Python environment. Set `ASK_BASE_MODEL_MLX` to the downloaded base directory, then run `python server.py 8771` and open http://127.0.0.1:8771/. The model loads on the first reading. No external inference API or key is used.
 
-```sh
-python server.py 8771
-```
+To reproduce the latest training, set the base directory in `train_coin_voice.py` and run `python train_coin_voice.py`. The script trains a fresh adapter and exports the learned tensors to `.pt`.
 
-Open http://127.0.0.1:8771/. On this workspace the default base path points to `work/ask-me-later/base-qwen3` at the workspace root. Apple GPU inference requires MPS access; CPU inference works more slowly. No keys are required.
+## Documentation and media
 
-The Python inference server must remain running. GitHub Pages alone cannot execute PyTorch; static hosting is insufficient for live readings.
+GitHub Pages serves the documentation edition: images, the user’s actual screen recording, selected development records, and downloadable weights. It does not run live inference. The local page supports live readings; `?view=docs` previews the published edition. This submission does not require a paid model hosting service.
 
-## Reproduce training
-
-```sh
-python train_dialogue.py --base /absolute/path/to/base-model --epochs 1
-```
-
-The training examples and the system instruction are included. `train.py` and `vendor/mingpt` preserve the first classroom-code experiment. Source collection files relate to that first experiment, not to the new original question-answer dataset.
-
-## Interface and records
-
-The ritual is to ask a question, hold and release the desk bell, and receive a paper-style ticket. Save a reaction and belief rating; later, add what happened. The browser stores actual user actions in localStorage under `ask-me-later-readings`. Three selected actual development readings are also included in `data/development-readings.json` so a fresh browser can see the documented results. Local entries and archived entries are deduplicated by question and original output; archive-only entries are read-only. Later local tests are not automatically written back into that file, so refresh the archive before publishing. Dates are kept internally, but visible records use Test 1, Test 2, and so on. Existing entries are retained; their older generated text is not rewritten as if it came from the new model.
-
-The working documentation page contains the project explanation and ritual, not assignment instructions. The page does not claim that the selected development readings satisfy the five-day requirement. Classmate sessions, readings received from peers, and later confirmations still need actual records. Planning templates and fictional examples are kept outside this deliverable.
+`assets/coin-demo.mp4` is the supplied recording converted for web playback, with its audio retained. The three `coin-*.png` screenshots were supplied separately and show another reading. Historical development records preserve their original outputs and are not presented as newly generated readings or invented participants.
